@@ -16,12 +16,12 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mesh-gradient min-h-screen flex items-center justify-center p-4">
-      <div className="absolute top-[10%] left-[10%] w-120 h-120 bg-indigo-600/20 rounded-full blur-[120px] pointer-events-none animate-pulse" />
-      <div className="absolute bottom-[10%] right-[10%] w-140 h-140 bg-purple-600/20 rounded-full blur-[140px] pointer-events-none animate-pulse delay-700" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-160 h-160 bg-primary/10 rounded-full blur-[160px] pointer-events-none" />
+    <div className="mesh-gradient min-h-screen flex items-center justify-center p-4 overflow-hidden relative">
+      <div className="absolute top-[10%] left-[10%] w-[120vw] md:w-120 h-[120vw] md:h-120 bg-indigo-600/20 rounded-full blur-[80px] md:blur-[120px] pointer-events-none animate-pulse" />
+      <div className="absolute bottom-[10%] right-[10%] w-[140vw] md:w-140 h-[140vw] md:h-140 bg-purple-600/20 rounded-full blur-[100px] md:blur-[140px] pointer-events-none animate-pulse delay-700" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[160vw] md:w-160 h-[160vw] md:h-160 bg-primary/10 rounded-full blur-[120px] md:blur-[160px] pointer-events-none" />
 
-      <main className="glass-card w-full max-w-[460px] rounded-[2.5rem] p-10 md:p-14 relative overflow-hidden backdrop-blur-3xl">
+      <main className="glass-card w-full max-w-[460px] rounded-4xl md:rounded-[2.5rem] p-6 sm:p-10 md:p-14 relative overflow-hidden backdrop-blur-3xl">
         <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16 blur-3xl" />
         <div className="absolute bottom-0 left-0 w-32 h-32 bg-primary/10 rounded-full -ml-16 -mb-16 blur-3xl" />
 

@@ -24,12 +24,12 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="mesh-gradient min-h-screen flex items-center justify-center p-4 py-12">
-      <div className="absolute top-[5%] right-[10%] w-100 h-100 bg-indigo-600/20 rounded-full blur-[120px] pointer-events-none animate-pulse" />
-      <div className="absolute bottom-[5%] left-[10%] w-110 h-110 bg-purple-600/20 rounded-full blur-[140px] pointer-events-none animate-pulse delay-700" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-120 h-120 bg-primary/10 rounded-full blur-[160px] pointer-events-none" />
+    <div className="mesh-gradient min-h-screen flex items-center justify-center p-4 py-8 md:py-12 overflow-hidden relative">
+      <div className="absolute top-[5%] right-[10%] w-80 md:w-100 h-80 md:h-100 bg-indigo-600/20 rounded-full blur-[80px] md:blur-[120px] pointer-events-none animate-pulse" />
+      <div className="absolute bottom-[5%] left-[10%] w-96 md:w-110 h-96 md:h-110 bg-purple-600/20 rounded-full blur-[100px] md:blur-[140px] pointer-events-none animate-pulse delay-700" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120vw] md:w-120 h-[120vw] md:h-120 bg-primary/10 rounded-full blur-[120px] md:blur-[160px] pointer-events-none" />
 
-      <main className="glass-card w-full max-w-[480px] rounded-[2.5rem] p-10 md:p-14 relative overflow-hidden backdrop-blur-3xl">
+      <main className="glass-card w-full max-w-[480px] rounded-4xl md:rounded-[2.5rem] p-6 sm:p-10 md:p-14 relative overflow-hidden backdrop-blur-3xl">
         <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16 blur-3xl" />
         <div className="absolute bottom-0 left-0 w-32 h-32 bg-primary/10 rounded-full -ml-16 -mb-16 blur-3xl" />
 
