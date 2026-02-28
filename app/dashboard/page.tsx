@@ -3,14 +3,17 @@
 import AddTaskModal from "@/components/AddTaskModal";
 import Navbar from "@/components/Navbar";
 import SearchBar from "@/components/SearchBar";
+import { selectCurrentUser } from "@/features/auth/authSlice";
 import { Task, TaskStatus } from "@/types";
 import { CheckSquare, Clock, Edit2, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useSelector } from "react-redux";
 
 export default function DashboardPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [filter, setFilter] = useState<TaskStatus | null>(null);
+  const user = useSelector(selectCurrentUser);
 
   const stats = [
     {
@@ -98,8 +101,8 @@ export default function DashboardPage() {
                 Dashboard
               </h1>
               <p className="text-neutral-500 text-lg font-medium">
-                Welcome back, <span className="text-white">Ritik</span>. Here's
-                your focus for today.
+                Welcome back, <span className="text-white">{user?.name}</span>.
+                Here's your focus for today.
               </p>
             </div>
             <button
