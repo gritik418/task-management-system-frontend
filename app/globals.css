@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #050505;
+  --background: #030303;
   --foreground: #ffffff;
   --primary: #6366f1;
   --primary-foreground: #ffffff;
   --primary-hover: #4f46e5;
-  --glass-bg: rgba(255, 255, 255, 0.03);
-  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(255, 255, 255, 0.02);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --accent-purple: #a855f7;
+  --accent-blue: #3b82f6;
 }
 
 @theme inline {
@@ -16,6 +18,8 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
+  --color-accent-purple: var(--accent-purple);
+  --color-accent-blue: var(--accent-blue);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -25,22 +29,92 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(99, 102, 241, 0.3);
+  color: #fff;
 }
 
 .mesh-gradient {
-  background-color: #050505;
+  background-color: var(--background);
   background-image:
-    radial-gradient(at 0% 0%, hsla(253, 60%, 15%, 1) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, hsla(225, 60%, 20%, 1) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, hsla(339, 60%, 20%, 1) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, hsla(253, 60%, 15%, 1) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, hsla(253, 60%, 12%, 1) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, hsla(225, 60%, 15%, 1) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, hsla(339, 60%, 15%, 1) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, hsla(253, 60%, 12%, 1) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, hsla(253, 60%, 8%, 0.5) 0px, transparent 80%);
   background-attachment: fixed;
 }
 
 .glass-card {
   background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--glass-border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(8px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-input:focus {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--primary);
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+}
+
+.premium-button {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.premium-button::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  transform: rotate(45deg);
+  transition: 0.5s;
+  opacity: 0;
+}
+
+.premium-button:hover::after {
+  left: 100%;
+  opacity: 1;
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.05) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
