@@ -1,6 +1,9 @@
 import { Edit2, Trash2 } from "lucide-react";
-import React from "react";
 import { Task } from "@/types";
+import { useDeleteTaskMutation } from "@/features/tasks/tasksApi";
+import { selectAccessToken } from "@/features/auth/authSlice";
+import { useSelector } from "react-redux";
+import toast from "react-hot-toast";
 
 type Props = {
   task: Task;
@@ -9,6 +12,37 @@ type Props = {
 };
 
 const TaskItem = ({ task, setIsModalOpen, setCurrentTask }: Props) => {
+  const [deleteTask] = useDeleteTaskMutation();
+  const token: string = useSelector(selectAccessToken) as string;
+
+  const handleDelete = async (id: string) => {
+    try {
+      if (!token) {
+        toast.error("Please login to delete a task");
+        return;
+      }
+
+      if (!id) {
+        toast.error("Task not found");
+        return;
+      }
+
+      const response = await deleteTask({
+        token,
+        taskId: id,
+      }).unwrap();
+      if (response.success) {
+        toast.success("Task deleted successfully");
+      } else {
+        toast.error(response?.message || "Failed to delete task");
+      }
+    } catch (error: any) {
+      const message =
+        error?.data?.message || error.message || "Failed to delete task";
+      toast.error(message);
+    }
+  };
+
   return (
     <div
       key={task.id}
@@ -44,7 +78,10 @@ const TaskItem = ({ task, setIsModalOpen, setCurrentTask }: Props) => {
         >
           <Edit2 className="w-5 h-5" />
         </button>
-        <button className="p-4 cursor-pointer rounded-2xl bg-white/5 hover:bg-pink-500/10 text-neutral-400 hover:text-pink-500 transition-all shadow-xl">
+        <button
+          onClick={() => handleDelete(task.id)}
+          className="p-4 cursor-pointer rounded-2xl bg-white/5 hover:bg-pink-500/10 text-neutral-400 hover:text-pink-500 transition-all shadow-xl"
+        >
           <Trash2 className="w-5 h-5" />
         </button>
       </div>

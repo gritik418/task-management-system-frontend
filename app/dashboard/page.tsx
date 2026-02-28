@@ -2,6 +2,7 @@
 
 import AddTaskModal from "@/components/AddTaskModal";
 import Navbar from "@/components/Navbar";
+import Pagination from "@/components/Pagination";
 import SearchBar from "@/components/SearchBar";
 import TaskItem from "@/components/TaskItem";
 import UpdateTaskModal from "@/components/UpdateTaskModal";
@@ -22,12 +23,22 @@ export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [filter, setFilter] = useState<TaskStatus | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [page, setPage] = useState<number>(1);
+  const [limit, setLimit] = useState<number>(10);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [totalTasks, setTotalTasks] = useState<number>(0);
 
   const user = useSelector(selectCurrentUser);
   const token = useSelector(selectAccessToken);
 
   const { data, isLoading } = useGetTasksQuery(
-    { token: token as string, searchQuery, filter: filter as TaskStatus | "" },
+    {
+      token: token as string,
+      searchQuery,
+      filter: filter as TaskStatus | "",
+      limit,
+      page,
+    },
     {
       skip: !token,
     },
@@ -36,22 +47,9 @@ export default function DashboardPage() {
   const stats = [
     {
       label: "Total",
-      value: tasks.length,
+      value: totalTasks,
       icon: <CheckSquare className="w-4 h-4" />,
       color: "text-blue-400",
-    },
-    {
-      label: "Todo",
-      value: tasks.filter((task) => task.status === TaskStatus.TODO).length,
-      icon: <Clock className="w-4 h-4" />,
-      color: "text-amber-400",
-    },
-    {
-      label: "Completed",
-      value: tasks.filter((task) => task.status === TaskStatus.COMPLETED)
-        .length,
-      icon: <CheckSquare className="w-4 h-4" />,
-      color: "text-emerald-400",
     },
   ];
 
@@ -59,7 +57,17 @@ export default function DashboardPage() {
     if (data?.tasks) {
       setTasks(data.tasks as Task[]);
     }
+    if (data?.pagination) {
+      setTotalPages(data.pagination.totalPages);
+      setPage(data.pagination.page);
+      setLimit(data.pagination.limit);
+      setTotalTasks(data.pagination.total);
+    }
   }, [data]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, filter]);
 
   return (
     <div className="mesh-gradient min-h-screen font-sans selection:bg-primary/30 text-white relative">
@@ -193,6 +201,12 @@ export default function DashboardPage() {
                   </path>
                 </svg>
               </div>
+            ) : tasks.length === 0 ? (
+              <div className="flex items-center justify-center h-full py-24">
+                <p className="text-neutral-500 text-lg font-medium">
+                  No tasks found
+                </p>
+              </div>
             ) : (
               <div className="divide-y divide-white/5">
                 {tasks.map((task) => (
@@ -203,6 +217,16 @@ export default function DashboardPage() {
                     setCurrentTask={setCurrentTask}
                   />
                 ))}
+
+                {tasks.length > 0 && totalPages > 0 && (
+                  <Pagination
+                    totalPages={totalPages}
+                    currentPage={page}
+                    onPageChange={(page) => {
+                      setPage(page);
+                    }}
+                  />
+                )}
               </div>
             )}
           </div>

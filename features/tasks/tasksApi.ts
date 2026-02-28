@@ -44,21 +44,49 @@ const tasksApi = createApi({
       }),
       invalidatesTags: ["Tasks"],
     }),
+    deleteTask: builder.mutation<
+      AddTaskResponse,
+      { token: string; taskId: string }
+    >({
+      query: ({ token, taskId }) => ({
+        url: `/${taskId}`,
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }),
+      invalidatesTags: ["Tasks"],
+    }),
     getTasks: builder.query<
       GetTasksResponse,
-      { token: string; searchQuery?: string; filter?: TaskStatus | "" }
+      {
+        token: string;
+        searchQuery?: string;
+        filter?: TaskStatus | "";
+        page?: number;
+        limit?: number;
+      }
     >({
-      query: ({ token, searchQuery, filter }) => {
+      query: ({ token, searchQuery, filter, page, limit }) => {
         let url: string = "/";
+        let params = new URLSearchParams();
+
         if (filter && filter in TaskStatus) {
-          url += `?status=${filter}`;
+          params.append("status", filter);
         }
 
         if (searchQuery) {
-          url += `?search=${searchQuery}`;
+          params.append("search", searchQuery);
+        }
+        if (page) {
+          params.append("page", page.toString());
+        }
+        if (limit) {
+          params.append("limit", limit.toString());
         }
         return {
-          url,
+          url: url + "?" + params.toString(),
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -71,7 +99,11 @@ const tasksApi = createApi({
   }),
 });
 
-export const { useAddTaskMutation, useGetTasksQuery, useUpdateTaskMutation } =
-  tasksApi;
+export const {
+  useAddTaskMutation,
+  useGetTasksQuery,
+  useUpdateTaskMutation,
+  useDeleteTaskMutation,
+} = tasksApi;
 
 export default tasksApi;
