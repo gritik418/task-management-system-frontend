@@ -1,9 +1,14 @@
+"use client";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { Zap, Shield, Layout, ArrowRight, CheckCircle2 } from "lucide-react";
 import Footer from "@/components/Footer";
+import { useSelector } from "react-redux";
+import { selectCurrentUser } from "@/features/auth/authSlice";
 
 export default function Home() {
+  const user = useSelector(selectCurrentUser);
+
   const features = [
     {
       title: "Create Tasks",
@@ -66,13 +71,23 @@ export default function Home() {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-500">
-              <Link
-                href="/register"
-                className="w-full sm:w-auto bg-primary hover:bg-primary-hover text-white font-bold px-10 py-5 rounded-2xl shadow-2xl shadow-primary/40 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center group"
-              >
-                Start Managing Tasks
-                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
+              {user?.id ? (
+                <Link
+                  href={"/dashboard"}
+                  className="w-full sm:w-auto bg-primary hover:bg-primary-hover text-white font-bold px-10 py-5 rounded-2xl shadow-2xl shadow-primary/40 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center group"
+                >
+                  Go to Dashboard
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              ) : (
+                <Link
+                  href={"/register"}
+                  className="w-full sm:w-auto bg-primary hover:bg-primary-hover text-white font-bold px-10 py-5 rounded-2xl shadow-2xl shadow-primary/40 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center group"
+                >
+                  Start Managing Tasks
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              )}
             </div>
           </div>
         </section>

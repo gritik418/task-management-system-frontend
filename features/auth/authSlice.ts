@@ -1,3 +1,4 @@
+import { RootState } from "@/store";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 type User = {
@@ -27,9 +28,16 @@ const authSlice = createSlice({
     setUser: (state, action: PayloadAction<User>) => {
       state.user = action.payload;
     },
+    clearUser: (state) => {
+      state.user = null;
+      state.accessToken = null;
+    },
   },
 });
 
-export const { setAccessToken, setUser } = authSlice.actions;
+export const selectCurrentUser = (state: RootState) => state.auth.user;
+export const selectAccessToken = (state: RootState) => state.auth.accessToken;
+
+export const { setAccessToken, setUser, clearUser } = authSlice.actions;
 
 export default authSlice;

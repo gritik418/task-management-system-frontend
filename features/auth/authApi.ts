@@ -13,11 +13,20 @@ const authApi = createApi({
         url: "/login",
         method: "POST",
         body: credentials,
+        credentials: "include",
+      }),
+    }),
+
+    refreshToken: builder.mutation<LoginResponse, void>({
+      query: () => ({
+        url: "/refresh",
+        method: "POST",
+        credentials: "include",
       }),
     }),
   }),
 });
 
-export const { useLoginMutation } = authApi;
+export const { useLoginMutation, useRefreshTokenMutation } = authApi;
 
 export default authApi;
