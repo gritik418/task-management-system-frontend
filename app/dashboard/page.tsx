@@ -10,6 +10,7 @@ import { useState } from "react";
 export default function DashboardPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [filter, setFilter] = useState<TaskStatus | null>(null);
 
   const stats = [
     {
@@ -76,7 +77,6 @@ export default function DashboardPage() {
         />
       )}
 
-      {/* Background elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-[-10%] right-[-5%] w-160 h-160 bg-indigo-600/5 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] left-[-5%] w-200 h-200 bg-purple-600/5 rounded-full blur-[140px] animate-pulse delay-1000" />
@@ -151,7 +151,18 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <SearchBar query={searchQuery} setQuery={setSearchQuery} />
+              <div className="flex items-center space-x-4">
+                <SearchBar query={searchQuery} setQuery={setSearchQuery} />
+
+                <select
+                  className="bg-white/5 border border-white/10 rounded-2xl text-sm text-white px-4 py-3.5 outline-none"
+                  onChange={(e) => setFilter(e.target.value as TaskStatus)}
+                >
+                  <option>All</option>
+                  <option value={TaskStatus.TODO}>Todo</option>
+                  <option value={TaskStatus.COMPLETED}>Completed</option>
+                </select>
+              </div>
             </div>
 
             <div className="divide-y divide-white/5">
