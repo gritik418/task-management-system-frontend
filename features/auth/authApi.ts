@@ -1,5 +1,10 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { LoginInput, LoginResponse } from "./auth.interface";
+import {
+  LoginInput,
+  LoginResponse,
+  RegisterInput,
+  RegisterResponse,
+} from "./auth.interface";
 import { API_BASE_URL } from "@/constants";
 
 const authApi = createApi({
@@ -16,7 +21,13 @@ const authApi = createApi({
         credentials: "include",
       }),
     }),
-
+    register: builder.mutation<RegisterResponse, RegisterInput>({
+      query: (data) => ({
+        url: "/register",
+        method: "POST",
+        body: data,
+      }),
+    }),
     refreshToken: builder.mutation<LoginResponse, void>({
       query: () => ({
         url: "/refresh",
@@ -27,6 +38,10 @@ const authApi = createApi({
   }),
 });
 
-export const { useLoginMutation, useRefreshTokenMutation } = authApi;
+export const {
+  useLoginMutation,
+  useRefreshTokenMutation,
+  useRegisterMutation,
+} = authApi;
 
 export default authApi;

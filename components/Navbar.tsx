@@ -11,8 +11,6 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const user = useSelector(selectCurrentUser);
 
-  console.log(user);
-
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 px-4 py-4 pointer-events-none">
       <div className="max-w-7xl mx-auto">

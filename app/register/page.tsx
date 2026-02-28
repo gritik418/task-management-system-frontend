@@ -4,23 +4,76 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Eye, EyeOff } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { useRegisterMutation } from "@/features/auth/authApi";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+
+interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+  passwordConfirmation: string;
+}
 
 export default function RegisterPage() {
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [userRegister] = useRegisterMutation();
+  const router = useRouter();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("Register data", {
-      fullName,
-      email,
-      password,
-      confirmPassword,
-    });
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterInput>({
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      passwordConfirmation: "",
+    },
+  });
+
+  const onSubmit = async (data: RegisterInput) => {
+    try {
+      const response = await userRegister(data).unwrap();
+      if (response.success) {
+        toast.success("Account created successfully. Please login.");
+
+        router.push("/login");
+      } else {
+        toast.error(response?.message || "Failed to register");
+      }
+    } catch (error: any) {
+      const message =
+        error?.data?.message || error.message || "Failed to register";
+
+      if (error?.data?.errors) {
+        if (error.data.errors?.name) {
+          setError("name", {
+            message: error.data.errors.name,
+          });
+        }
+        if (error.data.errors?.email) {
+          setError("email", {
+            message: error.data.errors.email,
+          });
+        }
+        if (error.data.errors?.passwordConfirmation) {
+          setError("passwordConfirmation", {
+            message: error.data.errors.passwordConfirmation,
+          });
+        }
+        if (error.data.errors?.password) {
+          setError("password", {
+            message: error.data.errors.password,
+          });
+        }
+      }
+      toast.error(message);
+    }
   };
 
   return (
@@ -43,29 +96,35 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
-          <div className="space-y-3">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="space-y-6 relative z-10"
+        >
+          <div>
             <label
-              htmlFor="fullName"
-              className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.2em] ml-1"
+              htmlFor="name"
+              className="text-[11px] mb-3 font-bold text-neutral-400 uppercase tracking-[0.2em] ml-1"
             >
               Full Name
             </label>
             <input
-              id="fullName"
+              id="name"
               type="text"
               placeholder="John Doe"
               required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              {...register("name")}
               className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:bg-white/10 focus:border-primary/40 transition-all duration-300"
             />
+
+            {errors.name && (
+              <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>
+            )}
           </div>
 
-          <div className="space-y-3">
+          <div>
             <label
               htmlFor="email"
-              className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.2em] ml-1"
+              className="text-[11px] mb-3 font-bold text-neutral-400 uppercase tracking-[0.2em] ml-1"
             >
               Email Address
             </label>
@@ -74,16 +133,21 @@ export default function RegisterPage() {
               type="email"
               placeholder="name@company.com"
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              {...register("email")}
               className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:bg-white/10 focus:border-primary/40 transition-all duration-300"
             />
+
+            {errors.email && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.email.message}
+              </p>
+            )}
           </div>
 
-          <div className="space-y-3">
+          <div>
             <label
               htmlFor="password"
-              className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.2em] ml-1"
+              className="text-[11px] mb-3 font-bold text-neutral-400 uppercase tracking-[0.2em] ml-1"
             >
               Password
             </label>
@@ -93,14 +157,13 @@ export default function RegisterPage() {
                 type={showPassword ? "text" : "password"}
                 placeholder="••••••••"
                 required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                {...register("password")}
                 className="w-full bg-white/5 border border-white/10 rounded-2xl pl-5 pr-12 py-4 text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:bg-white/10 focus:border-primary/40 transition-all duration-300"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white transition-colors"
+                className="absolute cursor-pointer right-4 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white transition-colors"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
@@ -110,11 +173,16 @@ export default function RegisterPage() {
                 )}
               </button>
             </div>
+            {errors.password && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.password.message}
+              </p>
+            )}
           </div>
-          <div className="space-y-3">
+          <div>
             <label
               htmlFor="confirmPassword"
-              className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.2em] ml-1"
+              className="text-[11px] mb-3 font-bold text-neutral-400 uppercase tracking-[0.2em] ml-1"
             >
               Confirm Password
             </label>
@@ -124,14 +192,13 @@ export default function RegisterPage() {
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="••••••••"
                 required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                {...register("passwordConfirmation")}
                 className="w-full bg-white/5 border border-white/10 rounded-2xl pl-5 pr-12 py-4 text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:bg-white/10 focus:border-primary/40 transition-all duration-300"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white transition-colors"
+                className="absolute cursor-pointer right-4 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white transition-colors"
                 aria-label={
                   showConfirmPassword ? "Hide password" : "Show password"
                 }
@@ -143,13 +210,19 @@ export default function RegisterPage() {
                 )}
               </button>
             </div>
+            {errors.passwordConfirmation && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.passwordConfirmation.message}
+              </p>
+            )}
           </div>
 
           <button
             type="submit"
-            className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-2xl shadow-xl shadow-primary/30 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] mt-4"
+            disabled={isSubmitting}
+            className="w-full bg-primary cursor-pointer hover:bg-primary-hover text-white font-bold py-4 rounded-2xl shadow-xl shadow-primary/30 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] mt-4"
           >
-            Create Account
+            {isSubmitting ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 

@@ -44,6 +44,10 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (!user) {
       refresh();
     }
+
+    if (user && ["/login", "/register"].includes(pathname)) {
+      router.push("/dashboard");
+    }
   }, [user, router, pathname]);
 
   return <>{children}</>;
