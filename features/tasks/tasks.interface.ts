@@ -20,3 +20,9 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface GetTasksResponse {
+  success: boolean;
+  message: string;
+  tasks?: Task[];
+}

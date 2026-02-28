@@ -3,73 +3,60 @@
 import AddTaskModal from "@/components/AddTaskModal";
 import Navbar from "@/components/Navbar";
 import SearchBar from "@/components/SearchBar";
-import { selectCurrentUser } from "@/features/auth/authSlice";
+import TaskItem from "@/components/TaskItem";
+import {
+  selectAccessToken,
+  selectCurrentUser,
+} from "@/features/auth/authSlice";
+import { useGetTasksQuery } from "@/features/tasks/tasksApi";
 import { Task, TaskStatus } from "@/types";
 import { CheckSquare, Clock, Edit2, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
 export default function DashboardPage() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [filter, setFilter] = useState<TaskStatus | null>(null);
+  const [tasks, setTasks] = useState<Task[]>([]);
+
   const user = useSelector(selectCurrentUser);
+  const token = useSelector(selectAccessToken);
+
+  const { data, isLoading } = useGetTasksQuery(
+    { token: token as string, searchQuery, filter: filter as TaskStatus | "" },
+    {
+      skip: !token,
+    },
+  );
 
   const stats = [
     {
       label: "Total",
-      value: "24",
+      value: tasks.length,
       icon: <CheckSquare className="w-4 h-4" />,
       color: "text-blue-400",
     },
     {
       label: "Todo",
-      value: "12",
+      value: tasks.filter((task) => task.status === TaskStatus.TODO).length,
       icon: <Clock className="w-4 h-4" />,
       color: "text-amber-400",
     },
     {
       label: "Completed",
-      value: "8",
+      value: tasks.filter((task) => task.status === TaskStatus.COMPLETED)
+        .length,
       icon: <CheckSquare className="w-4 h-4" />,
       color: "text-emerald-400",
     },
   ];
 
-  const tasks: Task[] = [
-    {
-      id: "1",
-      title: "Website Design",
-      description: "",
-      status: TaskStatus.TODO,
-      createdAt: "",
-      updatedAt: "",
-    },
-    {
-      id: "2",
-      title: "API Integration",
-      status: TaskStatus.COMPLETED,
-      description: "",
-      createdAt: "",
-      updatedAt: "",
-    },
-    {
-      id: "3",
-      title: "Client Update",
-      status: TaskStatus.TODO,
-      description: "",
-      createdAt: "",
-      updatedAt: "",
-    },
-    {
-      id: "4",
-      title: "App Launch",
-      status: TaskStatus.TODO,
-      description: "",
-      createdAt: "",
-      updatedAt: "",
-    },
-  ];
+  useEffect(() => {
+    if (data?.tasks) {
+      setTasks(data.tasks as Task[]);
+    }
+  }, [data]);
 
   return (
     <div className="mesh-gradient min-h-screen font-sans selection:bg-primary/30 text-white relative">
@@ -147,14 +134,14 @@ export default function DashboardPage() {
           </div>
 
           <div className="glass-card rounded-4xl border border-white/10 overflow-hidden shadow-2xl">
-            <div className="p-8 flex items-center justify-between border-b border-white/5 bg-white/1">
+            <div className="p-8 flex items-start gap-4 md:items-center flex-col md:flex-row justify-between border-b border-white/5 bg-white/1">
               <div className="flex items-center space-x-10">
                 <div className="font-black uppercase tracking-[0.2em] relative group pb-6 -mb-6">
                   All Tasks
                 </div>
               </div>
 
-              <div className="flex items-center space-x-4">
+              <div className="flex gap-4 flex-col md:flex-row md:items-center space-x-4">
                 <SearchBar query={searchQuery} setQuery={setSearchQuery} />
 
                 <select
@@ -168,46 +155,44 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="divide-y divide-white/5">
-              {tasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="group flex items-center justify-between p-10 hover:bg-white/3 transition-all relative overflow-hidden"
+            {isLoading ? (
+              <div className="flex items-center justify-center h-full py-24">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="32"
+                  height="32"
+                  viewBox="0 0 24 24"
                 >
-                  <div className="absolute inset-y-0 left-0 w-1 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-
-                  <div className="flex items-center space-x-8">
-                    <div>
-                      <h3 className="font-black text-xl mb-2 group-hover:text-primary transition-colors tracking-tight">
-                        {task.title}
-                      </h3>
-                      <div className="flex items-center space-x-5">
-                        <div className="flex items-center space-x-2">
-                          <div className="w-1.5 h-1.5 rounded-full bg-primary/40" />
-                          <span className="text-[10px] font-black uppercase tracking-widest text-neutral-500">
-                            {task.status}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center space-x-4 translate-x-6 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500">
-                    <button
-                      onClick={() => {
-                        setIsModalOpen(true);
-                      }}
-                      className="p-4 rounded-2xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-all shadow-xl"
-                    >
-                      <Edit2 className="w-5 h-5" />
-                    </button>
-                    <button className="p-4 rounded-2xl bg-white/5 hover:bg-pink-500/10 text-neutral-400 hover:text-pink-500 transition-all shadow-xl">
-                      <Trash2 className="w-5 h-5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                  <path
+                    fill="currentColor"
+                    d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z"
+                    opacity=".25"
+                  />
+                  <path
+                    fill="currentColor"
+                    d="M12,4a8,8,0,0,1,7.89,6.7A1.53,1.53,0,0,0,21.38,12h0a1.5,1.5,0,0,0,1.48-1.75,11,11,0,0,0-21.72,0A1.5,1.5,0,0,0,2.62,12h0a1.53,1.53,0,0,0,1.49-1.3A8,8,0,0,1,12,4Z"
+                  >
+                    <animateTransform
+                      attributeName="transform"
+                      dur="0.75s"
+                      repeatCount="indefinite"
+                      type="rotate"
+                      values="0 12 12;360 12 12"
+                    />
+                  </path>
+                </svg>
+              </div>
+            ) : (
+              <div className="divide-y divide-white/5">
+                {tasks.map((task) => (
+                  <TaskItem
+                    key={task.id}
+                    task={task}
+                    setIsModalOpen={setIsModalOpen}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </main>

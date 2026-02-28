@@ -200,10 +200,11 @@ const AddTaskModal = ({ isModalOpen, setIsModalOpen }: Props) => {
 
           <div className="pt-6">
             <button
+              disabled={isSubmitting}
               type="submit"
               className="w-full cursor-pointer bg-primary hover:bg-primary-hover text-white font-black text-[13px] uppercase tracking-[0.2em] py-6 rounded-2xl shadow-2xl shadow-primary/40 flex items-center justify-center group transition-all duration-500 hover:scale-[1.02] active:scale-[0.98]"
             >
-              Add Task
+              {isSubmitting ? "Adding..." : "Add Task"}
               <ArrowRight className="ml-3 w-5 h-5 group-hover:translate-x-2 transition-transform duration-500" />
             </button>
           </div>

@@ -1,12 +1,18 @@
 import { API_BASE_URL } from "@/constants";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { AddTaskResponse, TaskInput } from "./tasks.interface";
+import {
+  AddTaskResponse,
+  GetTasksResponse,
+  TaskInput,
+} from "./tasks.interface";
+import { TaskStatus } from "@/types";
 
 const tasksApi = createApi({
   reducerPath: "tasksApi",
   baseQuery: fetchBaseQuery({
     baseUrl: `${API_BASE_URL}/tasks`,
   }),
+  tagTypes: ["Tasks"],
   endpoints: (builder) => ({
     addTask: builder.mutation<
       AddTaskResponse,
@@ -21,10 +27,35 @@ const tasksApi = createApi({
           Authorization: `Bearer ${token}`,
         },
       }),
+      invalidatesTags: ["Tasks"],
+    }),
+    getTasks: builder.query<
+      GetTasksResponse,
+      { token: string; searchQuery?: string; filter?: TaskStatus | "" }
+    >({
+      query: ({ token, searchQuery, filter }) => {
+        let url: string = "/";
+        if (filter && filter in TaskStatus) {
+          url += `?status=${filter}`;
+        }
+
+        if (searchQuery) {
+          url += `?search=${searchQuery}`;
+        }
+        return {
+          url,
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        };
+      },
+      providesTags: ["Tasks"],
     }),
   }),
 });
 
-export const { useAddTaskMutation } = tasksApi;
+export const { useAddTaskMutation, useGetTasksQuery } = tasksApi;
 
 export default tasksApi;

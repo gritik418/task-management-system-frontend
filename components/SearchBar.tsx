@@ -30,7 +30,7 @@ const SearchBar = ({ setQuery, query }: SearchBarProps) => {
         onBlur={() => setFocused(false)}
         placeholder="Search tasks..."
         className={`
-          w-full pl-12 pr-16 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-sm text-white 
+          w-full pl-12 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-sm text-white 
           placeholder:text-neutral-400 transition-all duration-500 outline-none
           ${focused ? "bg-white/10 border-primary/50 shadow-[0_0_20px_rgba(99,102,241,0.15)] ring-1 ring-primary/20" : "hover:bg-white/[0.07] hover:border-white/20"}
         `}
