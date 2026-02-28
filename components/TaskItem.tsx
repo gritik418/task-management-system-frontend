@@ -5,9 +5,10 @@ import { Task } from "@/types";
 type Props = {
   task: Task;
   setIsModalOpen: (open: boolean) => void;
+  setCurrentTask: (task: Task) => void;
 };
 
-const TaskItem = ({ task, setIsModalOpen }: Props) => {
+const TaskItem = ({ task, setIsModalOpen, setCurrentTask }: Props) => {
   return (
     <div
       key={task.id}
@@ -37,12 +38,13 @@ const TaskItem = ({ task, setIsModalOpen }: Props) => {
         <button
           onClick={() => {
             setIsModalOpen(true);
+            setCurrentTask(task);
           }}
-          className="p-4 rounded-2xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-all shadow-xl"
+          className="p-4 cursor-pointer rounded-2xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-all shadow-xl"
         >
           <Edit2 className="w-5 h-5" />
         </button>
-        <button className="p-4 rounded-2xl bg-white/5 hover:bg-pink-500/10 text-neutral-400 hover:text-pink-500 transition-all shadow-xl">
+        <button className="p-4 cursor-pointer rounded-2xl bg-white/5 hover:bg-pink-500/10 text-neutral-400 hover:text-pink-500 transition-all shadow-xl">
           <Trash2 className="w-5 h-5" />
         </button>
       </div>

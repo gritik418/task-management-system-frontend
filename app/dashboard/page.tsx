@@ -4,6 +4,7 @@ import AddTaskModal from "@/components/AddTaskModal";
 import Navbar from "@/components/Navbar";
 import SearchBar from "@/components/SearchBar";
 import TaskItem from "@/components/TaskItem";
+import UpdateTaskModal from "@/components/UpdateTaskModal";
 import {
   selectAccessToken,
   selectCurrentUser,
@@ -16,6 +17,8 @@ import { useSelector } from "react-redux";
 
 export default function DashboardPage() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
+  const [currentTask, setCurrentTask] = useState<Task | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [filter, setFilter] = useState<TaskStatus | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -64,6 +67,14 @@ export default function DashboardPage() {
         <AddTaskModal
           isModalOpen={isModalOpen}
           setIsModalOpen={setIsModalOpen}
+        />
+      )}
+
+      {isEditModalOpen && (
+        <UpdateTaskModal
+          isModalOpen={isEditModalOpen}
+          setIsModalOpen={setIsEditModalOpen}
+          currentTask={currentTask}
         />
       )}
 
@@ -188,7 +199,8 @@ export default function DashboardPage() {
                   <TaskItem
                     key={task.id}
                     task={task}
-                    setIsModalOpen={setIsModalOpen}
+                    setIsModalOpen={setIsEditModalOpen}
+                    setCurrentTask={setCurrentTask}
                   />
                 ))}
               </div>

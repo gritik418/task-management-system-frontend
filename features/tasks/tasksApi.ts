@@ -29,6 +29,21 @@ const tasksApi = createApi({
       }),
       invalidatesTags: ["Tasks"],
     }),
+    updateTask: builder.mutation<
+      AddTaskResponse,
+      { data: Partial<TaskInput>; token: string; taskId: string }
+    >({
+      query: ({ data, token, taskId }) => ({
+        url: `/${taskId}`,
+        method: "PATCH",
+        body: data,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }),
+      invalidatesTags: ["Tasks"],
+    }),
     getTasks: builder.query<
       GetTasksResponse,
       { token: string; searchQuery?: string; filter?: TaskStatus | "" }
@@ -56,6 +71,7 @@ const tasksApi = createApi({
   }),
 });
 
-export const { useAddTaskMutation, useGetTasksQuery } = tasksApi;
+export const { useAddTaskMutation, useGetTasksQuery, useUpdateTaskMutation } =
+  tasksApi;
 
 export default tasksApi;
