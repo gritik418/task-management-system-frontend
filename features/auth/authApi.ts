@@ -1,10 +1,11 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { LoginInput, LoginResponse } from "./auth.interface";
+import { API_BASE_URL } from "@/constants";
 
 const authApi = createApi({
   reducerPath: "authApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: "http://localhost:3000/api/auth",
+    baseUrl: `${API_BASE_URL}/auth`,
   }),
   endpoints: (builder) => ({
     login: builder.mutation<LoginResponse, LoginInput>({

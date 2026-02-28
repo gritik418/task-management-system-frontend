@@ -1,10 +1,16 @@
 "use client";
 
 import { Logo } from "@/components/Logo";
+import { useLoginMutation } from "@/features/auth/authApi";
+import { setAccessToken, setUser } from "@/features/auth/authSlice";
+import { AppDispatch } from "@/store";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import toast from "react-hot-toast";
+import { useDispatch } from "react-redux";
 
 interface LoginInput {
   email: string;
@@ -13,11 +19,15 @@ interface LoginInput {
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [login] = useLoginMutation();
+  const dispatch = useDispatch<AppDispatch>();
+  const router = useRouter();
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<LoginInput>({
     defaultValues: {
       email: "",
@@ -25,8 +35,37 @@ export default function LoginPage() {
     },
   });
 
-  const onSubmit = (data: LoginInput) => {
-    console.log("Login data", data);
+  const onSubmit = async (data: LoginInput) => {
+    try {
+      const response = await login(data).unwrap();
+      if (response?.accessToken && response?.user) {
+        dispatch(setAccessToken(response.accessToken));
+        dispatch(setUser(response.user));
+
+        toast.success(response.message);
+
+        router.push("/dashboard");
+      } else {
+        toast.error(response?.message || "Failed to login");
+      }
+    } catch (error: any) {
+      const message =
+        error?.data?.message || error.message || "Failed to login";
+
+      if (error?.data?.errors) {
+        if (error.data.errors.email) {
+          setError("email", {
+            message: error.data.errors.email,
+          });
+        }
+        if (error.data.errors.password) {
+          setError("password", {
+            message: error.data.errors.password,
+          });
+        }
+      }
+      toast.error(message);
+    }
   };
 
   return (
@@ -53,10 +92,10 @@ export default function LoginPage() {
           onSubmit={handleSubmit(onSubmit)}
           className="space-y-8 relative z-10"
         >
-          <div className="space-y-3">
+          <div>
             <label
               htmlFor="email"
-              className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.2em] ml-1"
+              className="text-[11px] mb-3 font-bold text-neutral-400 uppercase tracking-[0.2em] ml-1"
             >
               Email Address
             </label>
@@ -68,12 +107,16 @@ export default function LoginPage() {
               {...register("email")}
               className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:bg-white/10 focus:border-primary/40 transition-all duration-300"
             />
+
+            {errors.email && (
+              <p className="text-red-500 text-[10px]">{errors.email.message}</p>
+            )}
           </div>
 
-          <div className="space-y-3">
+          <div>
             <label
               htmlFor="password"
-              className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.2em]"
+              className="text-[11px] mb-3 font-bold text-neutral-400 uppercase tracking-[0.2em]"
             >
               Password
             </label>
@@ -100,13 +143,20 @@ export default function LoginPage() {
                 )}
               </button>
             </div>
+
+            {errors.password && (
+              <p className="text-red-500 text-[10px]">
+                {errors.password.message}
+              </p>
+            )}
           </div>
 
           <button
             type="submit"
-            className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-2xl shadow-xl shadow-primary/30 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] mt-4"
+            disabled={isSubmitting}
+            className="w-full bg-primary cursor-pointer hover:bg-primary-hover text-white font-bold py-4 rounded-2xl shadow-xl shadow-primary/30 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] mt-4"
           >
-            Sign In
+            {isSubmitting ? "Signing In..." : "Sign In"}
           </button>
         </form>
 

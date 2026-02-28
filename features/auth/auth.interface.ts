@@ -6,5 +6,11 @@ export interface LoginInput {
 export interface LoginResponse {
   success: boolean;
   message: string;
-  token?: string;
+  accessToken?: string;
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  errors?: Partial<LoginInput>;
 }
