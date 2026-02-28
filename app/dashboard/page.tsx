@@ -2,21 +2,14 @@
 
 import AddTaskModal from "@/components/AddTaskModal";
 import Navbar from "@/components/Navbar";
+import SearchBar from "@/components/SearchBar";
 import { Task, TaskStatus } from "@/types";
-import {
-  CheckSquare,
-  ChevronRight,
-  Clock,
-  Edit2,
-  Filter,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { CheckSquare, Clock, Edit2, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 export default function DashboardPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [currentTask, setCurrentTask] = useState<any>(null);
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
   const stats = [
     {
@@ -111,7 +104,6 @@ export default function DashboardPage() {
             </div>
             <button
               onClick={() => {
-                setCurrentTask(null);
                 setIsModalOpen(true);
               }}
               className="premium-button cursor-pointer bg-primary hover:bg-primary-hover text-white font-black text-[11px] uppercase tracking-[0.2em] px-10 py-5 rounded-2xl shadow-2xl shadow-primary/30 flex items-center transition-all active:scale-95 group"
@@ -158,6 +150,8 @@ export default function DashboardPage() {
                   All Tasks
                 </div>
               </div>
+
+              <SearchBar query={searchQuery} setQuery={setSearchQuery} />
             </div>
 
             <div className="divide-y divide-white/5">
@@ -187,7 +181,6 @@ export default function DashboardPage() {
                   <div className="flex items-center space-x-4 translate-x-6 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500">
                     <button
                       onClick={() => {
-                        setCurrentTask(task);
                         setIsModalOpen(true);
                       }}
                       className="p-4 rounded-2xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-all shadow-xl"
